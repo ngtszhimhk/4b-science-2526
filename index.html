@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小四溫習任務控制台 🚀</title>
+    <style>
+        :root {
+            --primary-color: #ff5722;
+            --bg-color: #f0f8ff;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            background-image: radial-gradient(#ffe0b2 10%, transparent 10%), radial-gradient(#ffe0b2 10%, transparent 10%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        h1 {
+            color: #d84315;
+            text-shadow: 2px 2px 0px #ffcc80;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .mission-board {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .timer-card {
+            background-color: var(--card-bg);
+            border: 4px solid var(--primary-color);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 0 var(--primary-color), 0 15px 20px rgba(0,0,0,0.1);
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        /* 裝飾性的小圖示 */
+        .timer-card::before {
+            content: "💣";
+            font-size: 40px;
+            position: absolute;
+            top: -20px;
+            right: -10px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .subject-title {
+            font-size: 1.8rem;
+            color: #d32f2f;
+            margin: 0 0 10px 0;
+            font-weight: bold;
+        }
+
+        .details {
+            font-size: 1.1rem;
+            color: #555;
+            background: #fff3e0;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .details span {
+            font-weight: bold;
+            color: #e65100;
+        }
+
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .time-box {
+            background-color: #37474f;
+            color: #00ff00;
+            min-width: 70px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: inset 0 0 10px #000000;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .time-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .time-label {
+            font-size: 0.9rem;
+            color: #b0bec5;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .warning-msg {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 2px dashed #c62828;
+            animation: flash 2s infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { background-color: #ffebee; }
+            50% { background-color: #ffcdd2; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>🚀 特務訓練：考試倒數控制台 🚀</h1>
+
+    <div class="mission-board">
+        <div class="timer-card">
+            <h2 class="subject-title">4下 科學科 進評1</h2>
+            
+            <div class="details">
+                <div><span>📚 進評範圍：</span>書4下冊 第9、10、11、12課</div>
+                <div><span>📅 進評日期：</span>2026年3月10日 (二)</div>
+            </div>
+
+            <div class="countdown-container" id="science-timer">
+                <div class="time-box">
+                    <span class="time-value" id="sci-days">00</span>
+                    <span class="time-label">日</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-value" id="sci-hours">00</span>
+                    <span class="time-label">時</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-value" id="sci-mins">00</span>
+                    <span class="time-label">分</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-value" id="sci-secs">00</span>
+                    <span class="time-label">秒</span>
+                </div>
+            </div>
+
+            <div class="warning-msg">
+                ⚠️ 溫馨提示：任務即將到期，請把握時間解除炸彈！ ⚠️
+            </div>
+        </div>
+        
+        </div>
+
+    <script>
+        // 設定目標日期 (年, 月-1, 日, 時, 分, 秒) 
+        // 注意：JavaScript的月份是從0開始計算的 (0 = 1月, 2 = 3月)
+        // 這裡設定為 2026年3月10日 早上 08:00 作為考試時間
+        const targetDate = new Date(2026, 2, 10, 8, 0, 0).getTime();
+
+        function updateTimer() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                // 如果時間到了
+                document.getElementById("science-timer").innerHTML = "<h2 style='color:#00ff00; text-align:center;'>🎉 炸彈已解除！祝考試順利！ 🎉</h2>";
+                return;
+            }
+
+            // 計算日、時、分、秒
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // 更新網頁上的數字 (補零確保格式為兩位數)
+            document.getElementById("sci-days").innerText = days.toString().padStart(2, '0');
+            document.getElementById("sci-hours").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("sci-mins").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("sci-secs").innerText = seconds.toString().padStart(2, '0');
+        }
+
+        // 首次執行並設定每秒更新一次 (1000毫秒 = 1秒)
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    </script>
+
+</body>
+</html>
